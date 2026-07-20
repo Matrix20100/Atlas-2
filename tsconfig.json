@@ -1,0 +1,6 @@
+{
+  "name": "Atlas Creator OS",
+  "description": "An AI-powered Creator Operating System for documentary YouTube video creators to manage assets, projects, research, downloader, and Style DNA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
