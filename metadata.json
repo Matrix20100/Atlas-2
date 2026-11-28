@@ -1,10 +1,6 @@
-import re
-
-with open('src/components/DownloaderTab.tsx', 'r') as f:
-    code = f.read()
-
-code = code.replace("""      async search(query: string) {
-                  async search(query: string) {""", """      async search(query: string) {""")
-
-with open('src/components/DownloaderTab.tsx', 'w') as f:
-    f.write(code)
+{
+  "name": "Atlas Creator OS",
+  "description": "An AI-powered Creator Operating System for documentary YouTube video creators to manage assets, projects, research, downloader, and Style DNA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -49,24 +49,40 @@ export const OllamaSettings: React.FC<{ dbSettings: Settings, onUpdate: (setting
         body: JSON.stringify({ model: modelName })
       });
       
+      if (!res.ok && !res.body) throw new Error(`HTTP ${res.status}`);
       if (!res.body) throw new Error("No response body");
       const reader = res.body.getReader();
       const decoder = new TextDecoder("utf-8");
-      
+
+      // Ollama streams NDJSON. A line can be split across chunks, so keep the
+      // unfinished tail in a buffer. An {"error": ...} line means the pull failed.
+      let buffer = "";
+      let pullError = "";
+      let sawSuccess = false;
+      const handleLine = (line: string) => {
+        if (!line.trim()) return;
+        try {
+          const data = JSON.parse(line);
+          if (data.error) { pullError = data.error; return; }
+          if (data.status === "success") sawSuccess = true;
+          if (data.status) {
+            const pct = data.total ? ` ${Math.round(((data.completed || 0) / data.total) * 100)}%` : "";
+            setPullProgress(`${data.status}${pct}`);
+          }
+        } catch (e) {}
+      };
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
-        const chunk = decoder.decode(value, { stream: true });
-        // parse chunk which is ndjson
-        const lines = chunk.split('\\n');
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          try {
-            const data = JSON.parse(line);
-            if (data.status) setPullProgress(data.status);
-          } catch(e) {}
-        }
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+        lines.forEach(handleLine);
       }
+      handleLine(buffer + decoder.decode());
+      if (pullError) throw new Error(pullError);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!sawSuccess) throw new Error("Pull ended before Ollama reported success.");
       setPullProgress("Completed!");
       setNewModelName("");
       setTimeout(() => {

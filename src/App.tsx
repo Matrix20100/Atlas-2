@@ -261,7 +261,9 @@ export default function App() {
 
   // 5. Add custom Asset
   const handleAddAsset = async (partialAsset: Partial<Asset>) => {
-    const newId = "asset-" + (db.assets.length + 1);
+    // Must be unique even after deletes (length+1 can repeat an existing id).
+    let newId = `asset-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    while (db.assets.some((a) => a.id === newId)) newId += "x";
     
     // Call AI analysis on import in background if enabled
     let aiTags = partialAsset.tags || [];
